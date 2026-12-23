@@ -1,5 +1,8 @@
 # n8n-nodes-konnect
 
+![n8n-nodes-konnect: Konnect payments in your n8n workflows](https://raw.githubusercontent.com/NassimBenNsib/n8n-nodes-konnect/main/assets/banner.png)
+
+
 > **Unofficial — not affiliated with, endorsed by, or supported by Konnect.**
 > The Konnect name and logo belong to their owner and are used here only to identify the service this node connects to.
 
