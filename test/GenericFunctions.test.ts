@@ -3,7 +3,6 @@ import {
 	PRODUCTION_URL,
 	SANDBOX_URL,
 	buildInitPaymentBody,
-	credentialTestResult,
 	konnectBaseUrl,
 	lookupFailureAction,
 	shapePayment,
@@ -100,27 +99,6 @@ describe('lookupFailureAction', () => {
 		[undefined, 'retry'],
 	])('%s → %s', (status, expected) => {
 		expect(lookupFailureAction(status as never)).toBe(expected);
-	});
-});
-
-describe('credentialTestResult', () => {
-	it('treats 404 as an accepted key', () => {
-		expect(credentialTestResult(404).status).toBe('OK');
-	});
-
-	it('treats 200 as OK', () => {
-		expect(credentialTestResult(200).status).toBe('OK');
-	});
-
-	it('reports 401 as an invalid key for the environment', () => {
-		expect(credentialTestResult(401)).toEqual({
-			status: 'Error',
-			message: expect.stringMatching(/invalid API key.*environment/i),
-		});
-	});
-
-	it('reports other codes with the code', () => {
-		expect(credentialTestResult(500)).toEqual({ status: 'Error', message: expect.stringMatching(/500/) });
 	});
 });
 

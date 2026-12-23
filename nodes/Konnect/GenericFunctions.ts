@@ -1,4 +1,4 @@
-import { ApplicationError, type IDataObject, type INodeCredentialTestResult } from 'n8n-workflow';
+import { ApplicationError, type IDataObject } from 'n8n-workflow';
 
 export const SANDBOX_URL = 'https://api.sandbox.konnect.network/api/v2';
 export const PRODUCTION_URL = 'https://api.konnect.network/api/v2';
@@ -93,19 +93,3 @@ export function lookupFailureAction(statusCode: number | undefined): 'ignore' | 
 	return statusCode === 404 ? 'ignore' : 'retry';
 }
 
-/**
- * Interprets the credential test call (GET a non-existent payment): Konnect answers 404
- * when the key is valid and 401 when it is not.
- */
-export function credentialTestResult(statusCode: number): INodeCredentialTestResult {
-	if (statusCode === 401) {
-		return {
-			status: 'Error',
-			message: 'Invalid API key for the selected environment (sandbox and production keys differ)',
-		};
-	}
-	if (statusCode === 404 || (statusCode >= 200 && statusCode < 300)) {
-		return { status: 'OK', message: 'Connection successful' };
-	}
-	return { status: 'Error', message: `Konnect returned HTTP ${statusCode}` };
-}

@@ -1,0 +1,170 @@
+import type { INodeProperties } from 'n8n-workflow';
+
+const showOnlyForPaymentCreate = {
+	operation: ['create'],
+	resource: ['payment'],
+};
+
+export const paymentCreateDescription: INodeProperties[] = [
+	{
+		displayName: 'Receiver Wallet ID',
+		name: 'receiverWalletId',
+		type: 'string',
+		required: true,
+		displayOptions: { show: showOnlyForPaymentCreate },
+		default: '',
+		description: 'Your Konnect wallet ID (found in the Konnect dashboard)',
+	},
+	{
+		displayName: 'Amount',
+		name: 'amount',
+		type: 'number',
+		required: true,
+		typeOptions: { minValue: 0, numberPrecision: 3 },
+		displayOptions: { show: showOnlyForPaymentCreate },
+		default: 0,
+		description: 'Amount to charge, in the unit chosen below',
+	},
+	{
+		displayName: 'Amount In',
+		name: 'amountIn',
+		type: 'options',
+		options: [
+			{
+				name: 'Major Units (E.g. 10.5 TND)',
+				value: 'major',
+				description: 'Converted for you: ×1000 for TND (millimes), ×100 for EUR/USD (centimes)',
+			},
+			{
+				name: 'Minor Units (E.g. 10500 Millimes)',
+				value: 'minor',
+				description: 'Sent to Konnect as typed; must be a whole number',
+			},
+		],
+		displayOptions: { show: showOnlyForPaymentCreate },
+		default: 'major',
+	},
+	{
+		displayName: 'Currency',
+		name: 'currency',
+		type: 'options',
+		options: [
+			{ name: 'TND', value: 'TND' },
+			{ name: 'EUR', value: 'EUR' },
+			{ name: 'USD', value: 'USD' },
+		],
+		displayOptions: { show: showOnlyForPaymentCreate },
+		default: 'TND',
+		description: 'Currency of the amount. Non-TND payments are converted by Konnect.',
+	},
+	{
+		displayName: 'Additional Fields',
+		name: 'additionalFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		displayOptions: { show: showOnlyForPaymentCreate },
+		default: {},
+		options: [
+			{
+				displayName: 'Accepted Payment Methods',
+				name: 'acceptedPaymentMethods',
+				type: 'multiOptions',
+				options: [
+					{ name: 'Bank Card', value: 'bank_card' },
+					{ name: 'E-DINAR', value: 'e-DINAR' },
+					{ name: 'Konnect Wallet', value: 'wallet' },
+				],
+				default: [],
+				description: 'Leave empty to accept all methods',
+			},
+			{
+				displayName: 'Add Fees To Amount',
+				name: 'addPaymentFeesToAmount',
+				type: 'boolean',
+				default: false,
+				description: 'Whether to add Konnect fees to the amount the payer pays',
+			},
+			{
+				displayName: 'Checkout Form',
+				name: 'checkoutForm',
+				type: 'boolean',
+				default: false,
+				description: 'Whether the payer must fill in a checkout form before paying',
+			},
+			{
+				displayName: 'Description',
+				name: 'description',
+				type: 'string',
+				default: '',
+				description: 'Shown to the payer on the payment page',
+			},
+			{
+				displayName: 'Email',
+				name: 'email',
+				type: 'string',
+				placeholder: 'name@email.com',
+				default: '',
+			},
+			{
+				displayName: 'First Name',
+				name: 'firstName',
+				type: 'string',
+				default: '',
+			},
+			{
+				displayName: 'Last Name',
+				name: 'lastName',
+				type: 'string',
+				default: '',
+			},
+			{
+				displayName: 'Lifespan (Minutes)',
+				name: 'lifespan',
+				type: 'number',
+				typeOptions: { minValue: 1 },
+				default: 10,
+				description: 'How long the payment link stays valid',
+			},
+			{
+				displayName: 'Order ID',
+				name: 'orderId',
+				type: 'string',
+				default: '',
+				description: 'Your own order reference',
+			},
+			{
+				displayName: 'Phone Number',
+				name: 'phoneNumber',
+				type: 'string',
+				default: '',
+			},
+			{
+				displayName: 'Theme',
+				name: 'theme',
+				type: 'options',
+				options: [
+					{ name: 'Light', value: 'light' },
+					{ name: 'Dark', value: 'dark' },
+				],
+				default: 'light',
+			},
+			{
+				displayName: 'Type',
+				name: 'type',
+				type: 'options',
+				options: [
+					{ name: 'Immediate', value: 'immediate', description: 'Full payment at once' },
+					{ name: 'Partial', value: 'partial', description: 'Allows paying in several parts' },
+				],
+				default: 'immediate',
+			},
+			{
+				displayName: 'Webhook URL',
+				name: 'webhook',
+				type: 'string',
+				default: '',
+				description: "Paste the Konnect Trigger node's Production URL here to be notified of status changes",
+			},
+		],
+	},
+];
