@@ -9,7 +9,13 @@ import {
 	type IWebhookResponseData,
 	type JsonObject,
 } from 'n8n-workflow';
-import { konnectBaseUrl, lookupFailureAction, shapePayment } from '../Konnect/GenericFunctions';
+import {
+	isPaidToWallet,
+	konnectBaseUrl,
+	lookupFailureAction,
+	paymentPath,
+	shapePayment,
+} from '../Konnect/GenericFunctions';
 
 function firstValue(value: unknown): string {
 	const first = Array.isArray(value) ? value[0] : value;
@@ -51,6 +57,15 @@ export class KonnectTrigger implements INodeType {
 				name: 'notice',
 				type: 'notice',
 				default: '',
+			},
+			{
+				displayName: 'Receiver Wallet ID',
+				name: 'receiverWalletId',
+				type: 'string',
+				required: true,
+				default: '',
+				description:
+					'Your Konnect wallet ID. Only payments made to this wallet start the workflow, so nobody can trigger it with a payment to their own wallet.',
 			},
 			{
 				displayName: 'Options',
@@ -95,15 +110,19 @@ export class KonnectTrigger implements INodeType {
 			return { noWebhookResponse: true };
 		};
 
-		const paymentRef = firstValue(req.query?.payment_ref);
-		if (!paymentRef) return skip();
+		let path: string;
+		try {
+			path = paymentPath(firstValue(req.query?.payment_ref));
+		} catch {
+			return skip();
+		}
 
 		const credentials = await this.getCredentials('konnectApi');
 		let response: IDataObject;
 		try {
 			response = (await this.helpers.httpRequestWithAuthentication.call(this, 'konnectApi', {
 				method: 'GET',
-				url: `${konnectBaseUrl(credentials.environment as string)}/payments/${encodeURIComponent(paymentRef)}`,
+				url: `${konnectBaseUrl(credentials.environment as string)}${path}`,
 				json: true,
 			})) as IDataObject;
 		} catch (error) {
@@ -113,6 +132,8 @@ export class KonnectTrigger implements INodeType {
 		}
 
 		const payment = shapePayment(response);
+		const receiverWalletId = this.getNodeParameter('receiverWalletId', '') as string;
+		if (!isPaidToWallet(payment, receiverWalletId)) return skip();
 		const { onlyCompleted = false } = this.getNodeParameter('options', {}) as { onlyCompleted?: boolean };
 		if (onlyCompleted && payment.paid !== true) return skip();
 

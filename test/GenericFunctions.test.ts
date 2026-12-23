@@ -4,7 +4,9 @@ import {
 	SANDBOX_URL,
 	buildInitPaymentBody,
 	konnectBaseUrl,
+	isPaidToWallet,
 	lookupFailureAction,
+	paymentPath,
 	shapePayment,
 	toMinorUnits,
 	type KonnectCurrency,
@@ -110,5 +112,33 @@ describe('konnectBaseUrl', () => {
 	it('defaults to sandbox', () => {
 		expect(konnectBaseUrl(undefined)).toBe(SANDBOX_URL);
 		expect(konnectBaseUrl('sandbox')).toBe(SANDBOX_URL);
+	});
+});
+
+describe('paymentPath', () => {
+	it('encodes and trims the payment id', () => {
+		expect(paymentPath(' a/b?c ')).toBe('/payments/a%2Fb%3Fc');
+	});
+
+	it.each(['', '  ', '.', '..'])('rejects %j', (id) => {
+		expect(() => paymentPath(id)).toThrow(/payment id/i);
+	});
+});
+
+describe('isPaidToWallet', () => {
+	it.each([
+		[{ receiverWallet: 'w1' }, true],
+		[{ receiverWallet: { _id: 'w1' } }, true],
+		[{ receiverWallet: { id: 'w1' } }, true],
+		[{ receiverWallet: { walletId: 'w1' } }, true],
+		[{ receiverWallet: { _id: 'other' } }, false],
+		[{ receiverWallet: {} }, false],
+		[{}, false],
+	])('%j → %s', (payment, expected) => {
+		expect(isPaidToWallet(payment, ' w1 ')).toBe(expected);
+	});
+
+	it('never matches an empty expected wallet', () => {
+		expect(isPaidToWallet({ receiverWallet: '' }, '')).toBe(false);
 	});
 });

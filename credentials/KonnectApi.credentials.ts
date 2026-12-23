@@ -49,8 +49,11 @@ export class KonnectApi implements ICredentialType {
 	};
 
 	// Konnect has no "who am I" endpoint, and payment lookups do not check the key.
-	// An empty init-payment request is rejected with 401 for a bad key, and with a
-	// validation error (never a created payment) for a valid one.
+	// An empty init-payment request is rejected for a bad key with
+	// errors[0].code = AUTHENTICATE_TOKEN_INVALID (HTTP 401), and with a validation
+	// error (never a created payment) for a valid one. n8n evaluates responseCode
+	// rules only for thrown errors, so with ignoreHttpStatusErrors the bad key is
+	// detected from the body. A Konnect outage (5xx) therefore also reports OK.
 	test: ICredentialTestRequest = {
 		request: {
 			baseURL: BASE_URL_EXPRESSION,
@@ -61,9 +64,10 @@ export class KonnectApi implements ICredentialType {
 		},
 		rules: [
 			{
-				type: 'responseCode',
+				type: 'responseSuccessBody',
 				properties: {
-					value: 401,
+					key: 'errors[0].code',
+					value: 'AUTHENTICATE_TOKEN_INVALID',
 					message: 'Invalid API key for the selected environment (sandbox and production keys differ)',
 				},
 			},

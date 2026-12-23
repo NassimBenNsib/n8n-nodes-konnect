@@ -1,6 +1,6 @@
 import { NodeOperationError, type IExecuteSingleFunctions, type IHttpRequestOptions } from 'n8n-workflow';
 import { describe, expect, it } from 'vitest';
-import { initPaymentPreSend, shapePaymentPostReceive } from '../nodes/Konnect/resources/payment/hooks';
+import { getPaymentPreSend, initPaymentPreSend, shapePaymentPostReceive } from '../nodes/Konnect/resources/payment/hooks';
 
 function ctx(params: Record<string, unknown>): IExecuteSingleFunctions {
 	return {
@@ -43,5 +43,18 @@ describe('shapePaymentPostReceive', () => {
 			{ body: {}, headers: {}, statusCode: 200 },
 		);
 		expect(items).toEqual([{ json: { id: 'p1', status: 'completed', paid: true } }]);
+	});
+});
+
+describe('getPaymentPreSend', () => {
+	it('sets the encoded payment path', async () => {
+		const options = await getPaymentPreSend.call(ctx({ paymentId: ' r1 ' }), { url: '/payments' } as IHttpRequestOptions);
+		expect(options.url).toBe('/payments/r1');
+	});
+
+	it('rejects a dot path as a NodeOperationError', async () => {
+		await expect(
+			getPaymentPreSend.call(ctx({ paymentId: '..' }), { url: '/payments' } as IHttpRequestOptions),
+		).rejects.toBeInstanceOf(NodeOperationError);
 	});
 });

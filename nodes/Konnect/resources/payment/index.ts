@@ -1,7 +1,7 @@
 import type { INodeProperties } from 'n8n-workflow';
 import { paymentCreateDescription } from './create';
 import { paymentGetDescription } from './get';
-import { initPaymentPreSend, shapePaymentPostReceive } from './hooks';
+import { getPaymentPreSend, initPaymentPreSend, shapePaymentPostReceive } from './hooks';
 
 const showOnlyForPayments = {
 	resource: ['payment'],
@@ -38,7 +38,10 @@ export const paymentDescription: INodeProperties[] = [
 				routing: {
 					request: {
 						method: 'GET',
-						url: '=/payments/{{ toPathSegment($parameter.paymentId) }}',
+						url: '/payments',
+					},
+					send: {
+						preSend: [getPaymentPreSend],
 					},
 					output: {
 						postReceive: [shapePaymentPostReceive],

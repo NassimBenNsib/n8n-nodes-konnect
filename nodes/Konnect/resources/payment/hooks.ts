@@ -5,7 +5,7 @@ import {
 	type IHttpRequestOptions,
 	type INodeExecutionData,
 } from 'n8n-workflow';
-import { buildInitPaymentBody, shapePayment, type KonnectCurrency } from '../../GenericFunctions';
+import { buildInitPaymentBody, paymentPath, shapePayment, type KonnectCurrency } from '../../GenericFunctions';
 
 /** Builds the whole init-payment body, converting the amount to Konnect's minor units. */
 export async function initPaymentPreSend(
@@ -36,4 +36,17 @@ export async function shapePaymentPostReceive(
 	} catch (error) {
 		throw new NodeOperationError(this.getNode(), error as Error);
 	}
+}
+
+/** Sets the Get URL from the Payment ID (trimmed, encoded, no dot segments). */
+export async function getPaymentPreSend(
+	this: IExecuteSingleFunctions,
+	requestOptions: IHttpRequestOptions,
+): Promise<IHttpRequestOptions> {
+	try {
+		requestOptions.url = paymentPath(this.getNodeParameter('paymentId'));
+	} catch (error) {
+		throw new NodeOperationError(this.getNode(), error as Error);
+	}
+	return requestOptions;
 }

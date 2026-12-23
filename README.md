@@ -15,6 +15,8 @@ An [n8n](https://n8n.io) community node for [Konnect](https://konnect.network), 
 
 ## Installation
 
+Requires a recent n8n (1.x or 2.x) with community nodes enabled.
+
 In n8n, go to **Settings → Community Nodes → Install** and enter `n8n-nodes-konnect`.
 See the [n8n community nodes guide](https://docs.n8n.io/integrations/community-nodes/installation/) for details.
 
@@ -58,22 +60,27 @@ Konnect reports `completed` or `pending`; there is no "expired" status, so compa
 
 **Konnect Trigger** starts a workflow when Konnect reports a payment status change.
 
-1. Add a **Konnect Trigger** node and copy its **Production URL**.
+1. Add a **Konnect Trigger** node, enter your **Receiver Wallet ID**, and copy its **Production URL**.
 2. In the **Konnect → Payment → Create** node, paste it into **Additional Fields → Webhook URL**.
 3. Activate the workflow.
 
 Konnect has no API to register webhooks, so the URL is passed with each payment.
 
-Konnect's notification is not signed. The trigger never trusts it: it reads only `payment_ref` and re-fetches the payment from the Konnect API before the workflow starts.
+Konnect's notification is not signed, and Konnect's payment lookup does not check who is asking. So the trigger:
+
+- reads only `payment_ref` and re-fetches the payment from the Konnect API, so a fake status can't be sent;
+- starts the workflow only if the payment was made to **your** wallet (Receiver Wallet ID), so nobody can trigger it with a payment to their own wallet.
+
+Before you ship an order, still check `amount` / `reachedAmount` and `orderId` against your own records: anyone can pay a small amount to your wallet with any order ID.
 
 | Situation | Response to Konnect | Workflow |
 |---|---|---|
 | Payment found | 200 | Runs with the payment (and `paid`) |
-| `payment_ref` missing, or the payment does not exist | 200 | Does not run |
-| Konnect API unreachable, rate-limited, erroring, or the key is rejected | 500 | Does not run; Konnect may retry |
+| `payment_ref` missing, the payment does not exist, or it was paid to another wallet | 200 | Does not run |
+| Konnect API unreachable, rate-limited, erroring, or the key is rejected | 500 | Does not run; Konnect may retry. n8n records a failed execution each time |
 | **Only Completed Payments** is on and the payment is not completed | 200 | Does not run |
 
-Konnect may notify more than once for the same payment. To act only once, add n8n's **Remove Duplicates** node on `id`, or check `paid` against your own records.
+Konnect may notify more than once for the same payment (for example `pending`, then `completed`). To act only once, turn on **Only Completed Payments** and add n8n's **Remove Duplicates** node on `id`, or de-duplicate on `id` + `status`.
 
 ## Testing in sandbox
 

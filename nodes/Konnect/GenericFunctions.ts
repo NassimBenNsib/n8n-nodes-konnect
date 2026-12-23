@@ -93,3 +93,34 @@ export function lookupFailureAction(statusCode: number | undefined): 'ignore' | 
 	return statusCode === 404 ? 'ignore' : 'retry';
 }
 
+
+/** Builds `/payments/{id}`; rejects empty and dot segments that would change the path. */
+export function paymentPath(paymentId: unknown): string {
+	const id = String(paymentId ?? '').trim();
+	if (!id || id === '.' || id === '..') {
+		throw new ApplicationError('A valid payment ID is required');
+	}
+	return `/payments/${encodeURIComponent(id)}`;
+}
+
+/** Konnect returns the receiver wallet as an ID or as an object; this reads either. */
+function receiverWalletIdOf(payment: IDataObject): string {
+	const wallet = payment.receiverWallet;
+	if (typeof wallet === 'string') return wallet.trim();
+	if (wallet && typeof wallet === 'object' && !Array.isArray(wallet)) {
+		const data = wallet as IDataObject;
+		const id = data._id ?? data.id ?? data.walletId;
+		return typeof id === 'string' ? id.trim() : '';
+	}
+	return '';
+}
+
+/**
+ * Whether the payment was made to the given wallet. Konnect's payment lookup does
+ * not check the API key, so anyone can point the trigger at a payment to their own
+ * wallet; only payments to the user's wallet may start a workflow.
+ */
+export function isPaidToWallet(payment: IDataObject, walletId: string): boolean {
+	const expected = String(walletId ?? '').trim();
+	return expected !== '' && receiverWalletIdOf(payment) === expected;
+}
