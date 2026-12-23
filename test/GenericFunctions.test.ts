@@ -3,6 +3,7 @@ import {
 	PRODUCTION_URL,
 	SANDBOX_URL,
 	buildInitPaymentBody,
+	checkKonnectResponse,
 	konnectBaseUrl,
 	isPaidToWallet,
 	lookupFailureAction,
@@ -140,5 +141,21 @@ describe('isPaidToWallet', () => {
 
 	it('never matches an empty expected wallet', () => {
 		expect(isPaidToWallet({ receiverWallet: '' }, '')).toBe(false);
+	});
+});
+
+describe('checkKonnectResponse (HTTP errors are passed through)', () => {
+	it('returns a normal body unchanged', () => {
+		expect(checkKonnectResponse({ payUrl: 'u', paymentRef: 'r' })).toEqual({ payUrl: 'u', paymentRef: 'r' });
+	});
+
+	it('throws Konnect error messages with their code', () => {
+		expect(() =>
+			checkKonnectResponse({ errors: [{ code: 'AUTHENTICATE_TOKEN_INVALID', message: 'Error: Invalid Api Key' }] }),
+		).toThrow('Konnect: Error: Invalid Api Key (AUTHENTICATE_TOKEN_INVALID)');
+	});
+
+	it('rejects a non-object body', () => {
+		expect(() => checkKonnectResponse('<html>' as never)).toThrow(/unexpected/i);
 	});
 });

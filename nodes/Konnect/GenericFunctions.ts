@@ -75,9 +75,27 @@ export function buildInitPaymentBody(input: InitPaymentInput): IDataObject {
 	return body;
 }
 
+/**
+ * Fails with Konnect's own message when the body is an error
+ * (`{ errors: [{ code, message }] }`); otherwise returns the body.
+ */
+export function checkKonnectResponse(response: IDataObject): IDataObject {
+	if (!response || typeof response !== 'object' || Array.isArray(response)) {
+		throw new ApplicationError('Unexpected response from Konnect');
+	}
+	const errors = response.errors;
+	if (Array.isArray(errors) && errors.length > 0) {
+		const first = (errors[0] ?? {}) as IDataObject;
+		const message = typeof first.message === 'string' ? first.message : 'Request failed';
+		const code = typeof first.code === 'string' ? ` (${first.code})` : '';
+		throw new ApplicationError(`Konnect: ${message}${code}`);
+	}
+	return response;
+}
+
 /** Unwraps Konnect's `{ payment }` response and adds a `paid` flag (true only when completed). */
 export function shapePayment(response: IDataObject): IDataObject {
-	const payment = response?.payment;
+	const payment = checkKonnectResponse(response).payment;
 	if (!payment || typeof payment !== 'object' || Array.isArray(payment)) {
 		throw new ApplicationError('Konnect response did not contain a payment');
 	}

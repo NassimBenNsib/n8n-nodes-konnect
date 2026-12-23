@@ -1,12 +1,19 @@
 import type { INodeProperties } from 'n8n-workflow';
 import { paymentCreateDescription } from './create';
 import { paymentGetDescription } from './get';
-import { getPaymentPreSend, initPaymentPreSend, shapePaymentPostReceive } from './hooks';
+import {
+	checkResponsePostReceive,
+	getPaymentPreSend,
+	initPaymentPreSend,
+	shapePaymentPostReceive,
+} from './hooks';
 
 const showOnlyForPayments = {
 	resource: ['payment'],
 };
 
+// HTTP errors are passed to the postReceive hooks so Konnect's own message and
+// code reach the user (n8n's generic HTTP error would hide them).
 export const paymentDescription: INodeProperties[] = [
 	{
 		displayName: 'Operation',
@@ -24,9 +31,13 @@ export const paymentDescription: INodeProperties[] = [
 					request: {
 						method: 'POST',
 						url: '/payments/init-payment',
+						ignoreHttpStatusErrors: true,
 					},
 					send: {
 						preSend: [initPaymentPreSend],
+					},
+					output: {
+						postReceive: [checkResponsePostReceive],
 					},
 				},
 			},
@@ -39,6 +50,7 @@ export const paymentDescription: INodeProperties[] = [
 					request: {
 						method: 'GET',
 						url: '/payments',
+						ignoreHttpStatusErrors: true,
 					},
 					send: {
 						preSend: [getPaymentPreSend],

@@ -5,7 +5,13 @@ import {
 	type IHttpRequestOptions,
 	type INodeExecutionData,
 } from 'n8n-workflow';
-import { buildInitPaymentBody, paymentPath, shapePayment, type KonnectCurrency } from '../../GenericFunctions';
+import {
+	buildInitPaymentBody,
+	checkKonnectResponse,
+	paymentPath,
+	shapePayment,
+	type KonnectCurrency,
+} from '../../GenericFunctions';
 
 /** Builds the whole init-payment body, converting the amount to Konnect's minor units. */
 export async function initPaymentPreSend(
@@ -49,4 +55,16 @@ export async function getPaymentPreSend(
 		throw new NodeOperationError(this.getNode(), error as Error);
 	}
 	return requestOptions;
+}
+
+/** Passes the body through, or fails with Konnect's own error message. */
+export async function checkResponsePostReceive(
+	this: IExecuteSingleFunctions,
+	items: INodeExecutionData[],
+): Promise<INodeExecutionData[]> {
+	try {
+		return items.map((item) => ({ ...item, json: checkKonnectResponse(item.json) }));
+	} catch (error) {
+		throw new NodeOperationError(this.getNode(), error as Error);
+	}
 }
