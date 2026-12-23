@@ -1,6 +1,7 @@
 # n8n-nodes-konnect
 
 > **Unofficial — not affiliated with, endorsed by, or supported by Konnect.**
+> The Konnect name and logo belong to their owner and are used here only to identify the service this node connects to.
 
 An [n8n](https://n8n.io) community node for [Konnect](https://konnect.network), the Tunisian payment gateway. Create payment links, check their status, and start workflows when a payment changes.
 
