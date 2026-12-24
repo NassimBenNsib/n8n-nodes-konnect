@@ -134,9 +134,9 @@ function receiverWalletIdOf(payment: IDataObject): string {
 }
 
 /**
- * Whether the payment was made to the given wallet. Konnect's payment lookup does
- * not check the API key, so anyone can point the trigger at a payment to their own
- * wallet; only payments to the user's wallet may start a workflow.
+ * Whether the payment was made to the given wallet. Konnect's payment lookup is not
+ * limited to the key's own wallet, so anyone can point the trigger at a payment to their
+ * own wallet; only payments to the user's wallet may start a workflow.
  */
 export function isPaidToWallet(payment: IDataObject, walletId: string): boolean {
 	const expected = String(walletId ?? '').trim();

@@ -69,7 +69,7 @@ Konnect reports `completed` or `pending`; there is no "expired" status, so compa
 
 Konnect has no API to register webhooks, so the URL is passed with each payment.
 
-Konnect's notification is not signed, and Konnect's payment lookup does not check who is asking. So the trigger:
+Konnect's notification is not signed, and Konnect's payment lookup is not limited to your own wallet: with a valid key, a payment ID can belong to someone else's payment. So the trigger:
 
 - reads only `payment_ref` and re-fetches the payment from the Konnect API, so a fake status can't be sent;
 - starts the workflow only if the payment was made to **your** wallet (Receiver Wallet ID), so nobody can trigger it with a payment to their own wallet.
@@ -92,10 +92,10 @@ Select the **Sandbox** environment and pay with these test cards (sandbox only):
 | Card | Number | Expiry | CVC | Result |
 |---|---|---|---|---|
 | Visa | 4509 2111 1111 1119 | 12/26 | 748 | Succeeds |
-| MasterCard | 5440 2127 1111 1110 | — | — | Succeeds |
-| MasterCard | 5471 2511 1111 1116 | — | — | Fails |
+| MasterCard | 5440 2127 1111 1110 | 12/26 | 665 | Succeeds |
+| MasterCard | 5471 2511 1111 1116 | 11/23 | 858 | Fails |
 
-Konnect documents an expiry and CVC only for the Visa card; for the MasterCards use any future expiry and any CVC.
+From Konnect's [environments page](https://docs.konnect.network/docs/en/overview/environments). If an expiry date has passed, check that page for new cards.
 
 ## Limitations
 
